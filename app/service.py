@@ -12,13 +12,18 @@ def list_tasks(status: str | None = None, q: str | None = None) -> list[dict[str
     filtered: list[dict[str, Any]] = []
 
     for task in tasks:
-        # Instructor note: intentional bug for the lab.
-        # This uses the literal string "status" instead of the query parameter value.
-        if status and task["status"] != "status":
+        # Filter by status if provided
+        if status and task["status"] != status:
             continue
 
-        # Instructor note: partial feature for the lab.
-        # The route already accepts `q`, but search is not implemented yet.
+        # Filter by search query `q` if provided (case-insensitive search in title and description)
+        if q:
+            query = q.lower()
+            title = task.get("title", "").lower()
+            description = task.get("description", "").lower()
+            if query not in title and query not in description:
+                continue
+
         filtered.append(task)
 
     return filtered
@@ -59,6 +64,8 @@ def complete_task(task_id: int) -> dict[str, Any] | None:
 
             # Instructor note: intentional bug for the lab.
             # The updated task is returned, but the stored list is never updated or saved.
+            tasks[tasks.index(task)] = updated_task
+            save_tasks(tasks)
             return updated_task
 
     return None
